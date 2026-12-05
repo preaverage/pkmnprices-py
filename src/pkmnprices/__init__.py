@@ -1,3 +1,4 @@
+from ._http import CreditsSource
 from .client import AsyncPkmnPrices, PkmnPrices
 from .errors import (
     APIConnectionError,
@@ -33,6 +34,7 @@ from .models import (
     PageInfo,
     Price,
     PriceHistoryPoint,
+    Quota,
     SalesVolumePoint,
     SaleType,
     Sealed,
@@ -44,7 +46,7 @@ from .models import (
     VariantPopulation,
 )
 
-__version__ = "5.0.0"
+__version__ = "5.1.0"
 
 __all__ = [
     "PkmnPrices",
@@ -61,6 +63,7 @@ __all__ = [
     "APIConnectionError",
     "RateLimitInfo",
     "LimitType",
+    "CreditsSource",
     "Card",
     "CardMarkers",
     "CardmarketListing",
@@ -80,6 +83,7 @@ __all__ = [
     "PageInfo",
     "Price",
     "PriceHistoryPoint",
+    "Quota",
     "SalesVolumePoint",
     "SaleType",
     "Sealed",

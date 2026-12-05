@@ -58,10 +58,32 @@ PkmnPrices(
     "pk_...",         # API key, sent as the x-api-key header
     max_retries=2,    # retries on 429 rate limits and 5xx/network errors
     timeout=30.0,     # per-request timeout in seconds
+    credits_source="allowance",  # never spend prepaid credits (default: allowed)
 )
 ```
 
 Rate-limit `429`s are retried with backoff. Credit-limit `429`s (`credit_limit_exceeded`) are not, since they don't reset until the next day.
+
+## Credits left
+
+`client.quota()` reads what is left of the account's credits without spending
+any. It still answers once the allowance is spent, so a scheduled job can check
+before it starts. It counts toward the per-minute rate limit.
+
+```python
+quota = client.quota()
+print(quota.credits_remaining, quota.credits_balance, quota.resets_at)
+print(quota.rate_limit.rate_remaining)
+```
+
+The figures are for the whole account, since all keys share one allowance and
+one balance. `rate_limit` is a `RateLimitInfo` with the response's credit and
+rate headers.
+
+With `credits_source="allowance"`, every request is paid from the daily
+allowance only. A request the allowance can't fully cover raises
+`CreditLimitError` and nothing is charged, so a job that stops on that error
+never touches prepaid credits.
 
 ## Pagination
 
