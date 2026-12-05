@@ -749,3 +749,56 @@ async def test_async_list_iteration_and_export(tmp_path: Path) -> None:
     assert [s.id for s in sets] == [1, 2, 3]
     assert cursors == [None, "c1"]
     assert export.path.read_bytes() == b"\x1f\x8b\x08"
+
+
+_QUOTA = {
+    "plan": "pro",
+    "credits_limit": 20000,
+    "credits_used": 19999,
+    "credits_remaining": 1,
+    "credits_balance": 1000,
+    "credits_reset": 3600,
+    "resets_at": "2026-12-06T00:00:00Z",
+}
+_QUOTA_HEADERS = {"x-credits-charged": "0", "x-rate-limit": "60", "x-rate-remaining": "59"}
+
+
+def test_quota_returns_body_and_rate_headers() -> None:
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["path"] = request.url.path
+        seen["key"] = request.headers.get("x-api-key")
+        return _json(_QUOTA, headers=_QUOTA_HEADERS)
+
+    client = PkmnPrices("pk_test", _transport=httpx.MockTransport(handler))
+    quota = client.quota()
+
+    assert seen == {"path": "/v1/quota", "key": "pk_test"}
+    assert quota.credits_remaining == 1
+    assert quota.credits_balance == 1000
+    assert quota.rate_limit.credits_charged == 0
+    assert quota.rate_limit.rate_remaining == 59
+
+
+async def test_async_quota_returns_body_and_rate_headers() -> None:
+    client = AsyncPkmnPrices(
+        "pk_test", _transport=httpx.MockTransport(lambda r: _json(_QUOTA, headers=_QUOTA_HEADERS))
+    )
+    quota = await client.quota()
+
+    assert quota.resets_at == "2026-12-06T00:00:00Z"
+    assert quota.rate_limit.rate_limit == 60
+
+
+def test_credits_source_is_sent_only_when_set() -> None:
+    sources: list = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sources.append(request.headers.get("x-credits-source"))
+        return _json({"id": 1, "tcg_player_id": None, "name": "x", "language": "English", "card_count": 1})
+
+    PkmnPrices("pk_test", credits_source="allowance", _transport=httpx.MockTransport(handler)).sets.get(1)
+    PkmnPrices("pk_test", _transport=httpx.MockTransport(handler)).sets.get(1)
+
+    assert sources == ["allowance", None]

@@ -15,6 +15,8 @@ from typing import (
     get_type_hints,
 )
 
+from .errors import RateLimitInfo
+
 Currency = Literal["USD", "EUR"]
 # Where a market price comes from. eBay is not a price source: its sold comps
 # are individual sales, served by the eBay listings methods only.
@@ -438,6 +440,27 @@ class Sealed(SealedSummary):
     cardmarket_url: str | None = None
     cardmarket_product_id: int | None = None
     prices: list[Price] = dataclasses.field(default_factory=list)
+
+
+# GET /v1/quota. The figures are for the whole account: all keys share one
+# allowance and one balance.
+@dataclasses.dataclass
+class Quota(Model):
+    plan: str
+    # The daily allowance.
+    credits_limit: int
+    # Spent today across all keys, prepaid credits included.
+    credits_used: int
+    # Left in today's allowance.
+    credits_remaining: int
+    # Prepaid credits. 0 when the account holds none.
+    credits_balance: int
+    # Seconds until the allowance refills at 00:00 UTC.
+    credits_reset: int
+    # When the allowance refills, RFC 3339 in UTC.
+    resets_at: str
+    # The response's credit and rate headers.
+    rate_limit: RateLimitInfo = dataclasses.field(default_factory=RateLimitInfo)
 
 
 @dataclasses.dataclass

@@ -36,6 +36,10 @@ def health() -> Request:
     return Request("GET", "/health", auth=False)
 
 
+def quota() -> Request:
+    return Request("GET", "/v1/quota")
+
+
 def sets_list(**query: Any) -> Request:
     return Request("GET", "/v1/sets", _clean(query))
 

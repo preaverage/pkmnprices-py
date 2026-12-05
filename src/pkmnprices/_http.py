@@ -5,7 +5,7 @@ import random
 import time
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -17,6 +17,11 @@ from .errors import (
     RateLimitInfo,
     create_api_error,
 )
+
+# Where a request's credits may come from. "allowance" keeps it off the
+# prepaid balance: a request the daily allowance cannot cover raises
+# CreditLimitError and nothing is charged. "any" is the API's default.
+CreditsSource = Literal["allowance", "any"]
 
 _RETRYABLE_STATUS = {500, 502, 503, 504}
 _BASE_BACKOFF = 0.5
@@ -117,9 +122,12 @@ def _backoff(attempt: int, retry_after: float | None) -> float:
 
 
 class _BaseTransport:
-    def __init__(self, api_key: str | None, max_retries: int) -> None:
+    def __init__(
+        self, api_key: str | None, max_retries: int, credits_source: CreditsSource | None
+    ) -> None:
         self._api_key = api_key
         self._max_retries = max_retries
+        self._credits_source = credits_source
 
     def _headers(self, request: Request) -> dict[str, str]:
         headers = {"accept": request.accept}
@@ -129,6 +137,8 @@ class _BaseTransport:
                     "This endpoint requires an API key. Set api_key on the client."
                 )
             headers["x-api-key"] = self._api_key
+            if self._credits_source:
+                headers["x-credits-source"] = self._credits_source
         return headers
 
 
@@ -140,16 +150,26 @@ class SyncTransport(_BaseTransport):
         base_url: str,
         max_retries: int,
         timeout: float,
+        credits_source: CreditsSource | None = None,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
-        super().__init__(api_key, max_retries)
+        super().__init__(api_key, max_retries, credits_source)
         self._client = httpx.Client(base_url=base_url, timeout=timeout, transport=transport)
 
     def request(self, request: Request) -> Any:
+        return self._retrying(request, lambda r: _handle(r, request.path))
+
+    # The parsed body and the credit and rate headers it came with.
+    def request_with_rate_limit(self, request: Request) -> tuple[Any, RateLimitInfo]:
+        return self._retrying(  # type: ignore[no-any-return]
+            request, lambda r: (_handle(r, request.path), _rate_limit(r.headers))
+        )
+
+    def _retrying(self, request: Request, handle: Any) -> Any:
         attempt = 0
         while True:
             try:
-                return self._attempt(request)
+                return handle(self._send(request))
             except Exception as error:
                 retryable = attempt < self._max_retries and _is_retryable(error)
                 if not retryable:
@@ -159,17 +179,15 @@ class SyncTransport(_BaseTransport):
                 time.sleep(_backoff(attempt, retry_after))
                 attempt += 1
 
-    def _attempt(self, request: Request) -> Any:
+    def _send(self, request: Request) -> httpx.Response:
         try:
-            response = self._client.request(
+            return self._client.request(
                 request.method, request.path, params=request.query, headers=self._headers(request)
             )
         except httpx.TimeoutException as error:
             raise APIConnectionError(f"Request to {request.path} timed out", error) from error
         except httpx.HTTPError as error:
             raise APIConnectionError(f"Request to {request.path} failed", error) from error
-
-        return _handle(response, request.path)
 
     # For bodies the caller reads in chunks. One attempt and no retries,
     # because a retried download can spend a daily download allowance twice.
@@ -201,16 +219,26 @@ class AsyncTransport(_BaseTransport):
         base_url: str,
         max_retries: int,
         timeout: float,
+        credits_source: CreditsSource | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        super().__init__(api_key, max_retries)
+        super().__init__(api_key, max_retries, credits_source)
         self._client = httpx.AsyncClient(base_url=base_url, timeout=timeout, transport=transport)
 
     async def request(self, request: Request) -> Any:
+        return await self._retrying(request, lambda r: _handle(r, request.path))
+
+    # The parsed body and the credit and rate headers it came with.
+    async def request_with_rate_limit(self, request: Request) -> tuple[Any, RateLimitInfo]:
+        return await self._retrying(  # type: ignore[no-any-return]
+            request, lambda r: (_handle(r, request.path), _rate_limit(r.headers))
+        )
+
+    async def _retrying(self, request: Request, handle: Any) -> Any:
         attempt = 0
         while True:
             try:
-                return await self._attempt(request)
+                return handle(await self._send(request))
             except Exception as error:
                 retryable = attempt < self._max_retries and _is_retryable(error)
                 if not retryable:
@@ -220,17 +248,15 @@ class AsyncTransport(_BaseTransport):
                 await asyncio.sleep(_backoff(attempt, retry_after))
                 attempt += 1
 
-    async def _attempt(self, request: Request) -> Any:
+    async def _send(self, request: Request) -> httpx.Response:
         try:
-            response = await self._client.request(
+            return await self._client.request(
                 request.method, request.path, params=request.query, headers=self._headers(request)
             )
         except httpx.TimeoutException as error:
             raise APIConnectionError(f"Request to {request.path} timed out", error) from error
         except httpx.HTTPError as error:
             raise APIConnectionError(f"Request to {request.path} failed", error) from error
-
-        return _handle(response, request.path)
 
     @asynccontextmanager
     async def stream(self, request: Request) -> AsyncIterator[httpx.Response]:
