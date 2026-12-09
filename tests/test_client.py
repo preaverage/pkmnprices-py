@@ -110,6 +110,7 @@ def test_card_model_parsing() -> None:
         "id": 789, "tcg_player_id": 519184, "name": "Charizard ex", "image_url": None,
         "cardmarket_url": "/en/Pokemon/Products/Singles/Obsidian-Flames/Charizard-ex-OBF006",
         "cardmarket_product_id": 733537,
+        "cardmarket_available_items": 1906,
         "number": "006", "total_set_number": "197", "rarity": "Double Rare",
         "artist": "PLANETA", "hp": 330, "set": {"id": 123, "name": "Obsidian Flames"},
         "prices": [{"source": "tcgplayer", "currency": "USD", "condition": "Near Mint",
@@ -121,6 +122,7 @@ def test_card_model_parsing() -> None:
 
     assert card.name == "Charizard ex"
     assert card.cardmarket_product_id == 733537
+    assert card.cardmarket_available_items == 1906
     assert card.cardmarket_url.endswith("Charizard-ex-OBF006")
     assert card.set.name == "Obsidian Flames"
     assert card.prices[0].market_price == 42.5

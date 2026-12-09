@@ -163,6 +163,11 @@ class CardSummary(Model):
 class Card(CardSummary):
     cardmarket_url: str | None = None
     cardmarket_product_id: int | None = None
+    # Cardmarket's "Available items" count for the product: every language,
+    # condition and printing together, so an English card and its German or
+    # Spanish print share one number. None when the card has no Cardmarket
+    # mapping or the count has not been read yet.
+    cardmarket_available_items: int | None = None
     stage: str | None = None
     card_type: str | None = None
     weakness: str | None = None
@@ -439,6 +444,11 @@ class SealedSummary(Model):
 class Sealed(SealedSummary):
     cardmarket_url: str | None = None
     cardmarket_product_id: int | None = None
+    # Cardmarket's "Available items" count for the product, all languages
+    # together. It can be higher than what sealed.listings.cardmarket returns,
+    # which holds only the offers in the set's own language. None until the
+    # product is mapped and the count has been read.
+    cardmarket_available_items: int | None = None
     prices: list[Price] = dataclasses.field(default_factory=list)
 
 
