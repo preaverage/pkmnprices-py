@@ -544,6 +544,21 @@ print(box.cardmarket_product_id)
 
 Both fields are `None` until the product has been mapped.
 
+The same two responses carry `cardmarket_available_items`, the "Available items"
+count from the product's Cardmarket page:
+
+```python
+print(card.cardmarket_available_items)  # 1906
+print(box.cardmarket_available_items)
+```
+
+The count is for the whole Cardmarket product, every language together. An
+English card and its German or Spanish print return the same number, and for a
+sealed product it can be higher than the number of offers
+`sealed.listings.cardmarket` returns, which are only those in the set's own
+language. It is `None` when the product is not mapped or the count has not been
+read yet. `None` is not `0`.
+
 ## Errors
 
 Everything raised subclasses `PkmnPricesError`, which carries `status`, `code`, `docs_url`, `rate_limit`, and `retry_after`. `docs_url` is the docs page for that class of error as sent by the API, so a 401 points at authentication, a 403 at pricing and a 429 at rate limits; it is `None` when the response had no body to read it from.
