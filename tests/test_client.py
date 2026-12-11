@@ -105,6 +105,47 @@ def test_sealed_get_passes_currency() -> None:
     assert dict(url.params) == {"currency": "eur"}
 
 
+def test_sealed_barcode_lookup() -> None:
+    seen: list[httpx.URL] = []
+    responses = [
+        {"data": [{"id": 7, "tcg_player_id": None, "name": "Box", "image_url": None, "set": {"id": 3, "name": "Set"}},
+                  {"id": 8, "tcg_player_id": None, "name": "Case", "image_url": None, "set": {"id": 3, "name": "Set"}}],
+         "pagination": {"page": 1, "per_page": 50, "total": 2, "total_pages": 1, "next_cursor": None}},
+        {"id": 7, "tcg_player_id": None, "name": "Box", "image_url": None, "set": {"id": 3, "name": "Set"},
+         "prices": [], "barcodes": ["0820650853500", "0820650853517"]},
+        {"id": 8, "tcg_player_id": None, "name": "Case", "image_url": None, "set": {"id": 3, "name": "Set"},
+         "prices": [], "barcodes": []},
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url)
+        return _json(responses[len(seen) - 1])
+
+    client = PkmnPrices("pk_test", _transport=httpx.MockTransport(handler))
+    page = client.sealed.list(barcode="820650-853500", language="en")
+    box = client.sealed.get(7)
+    case = client.sealed.get(8)
+
+    assert [sealed.id for sealed in page.data] == [7, 8]
+    assert seen[0].path == "/v1/sealed"
+    assert dict(seen[0].params) == {"barcode": "820650-853500", "language": "en"}
+    assert box.barcodes == ["0820650853500", "0820650853517"]
+    assert case.barcodes == []
+
+
+async def test_async_sealed_barcode_lookup() -> None:
+    seen: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url)
+        return _json({"data": [], "pagination": {"page": 1, "per_page": 50, "total": 0, "total_pages": 0}})
+
+    async with AsyncPkmnPrices("pk_test", _transport=httpx.MockTransport(handler)) as client:
+        await client.sealed.list(barcode="0820650853500")
+
+    assert dict(seen[0].params) == {"barcode": "0820650853500"}
+
+
 def test_card_model_parsing() -> None:
     payload = {
         "id": 789, "tcg_player_id": 519184, "name": "Charizard ex", "image_url": None,
