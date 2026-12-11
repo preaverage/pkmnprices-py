@@ -1,6 +1,6 @@
 # pkmnprices
 
-Python client for the [Pkmn Prices API](https://pkmnprices.com). Pokemon TCG card pricing from TCGPlayer, Cardmarket, and eBay.
+Python client for the [Pkmn Prices API](https://www.pkmnprices.com/docs). Pokemon TCG card pricing from TCGPlayer, Cardmarket, and eBay.
 
 Sync and async clients, both built on httpx. Typed responses, typed errors, and iterators that page through results for you. Python 3.10+.
 
@@ -49,7 +49,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Get an API key from <https://pkmnprices.com/dashboard>.
+Get an API key from <https://www.pkmnprices.com/dashboard>.
 
 ## Options
 

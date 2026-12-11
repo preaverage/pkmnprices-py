@@ -18,7 +18,8 @@ classifiers = [
 dependencies = ["httpx>=0.27"]
 
 [project.urls]
-Homepage = "https://pkmnprices.com"
+Homepage = "https://www.pkmnprices.com"
+Documentation = "https://www.pkmnprices.com/docs"
 Repository = "https://github.com/preaverage/pkmnprices-py"
 Issues = "https://github.com/preaverage/pkmnprices-py/issues"
 
