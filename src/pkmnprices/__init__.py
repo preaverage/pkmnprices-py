@@ -42,6 +42,7 @@ from .models import (
     Set,
     SetRef,
     TcgplayerListing,
+    TcgplayerListingType,
     TcgplayerSort,
     VariantPopulation,
 )
@@ -91,6 +92,7 @@ __all__ = [
     "Set",
     "SetRef",
     "TcgplayerListing",
+    "TcgplayerListingType",
     "TcgplayerSort",
     "VariantPopulation",
 ]

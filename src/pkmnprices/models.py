@@ -58,6 +58,12 @@ Countries = str | Sequence[str]
 # min_price / max_price filter item price under every sort.
 TcgplayerSort = Literal["price_asc", "price_desc", "total_asc", "total_desc"]
 
+# TCGplayer listings come back as "standard" listings unless listing_type asks
+# otherwise. A "custom" listing has the seller's own title and photos
+# (custom_title) and often sells something else: an opened box, a graded copy,
+# another language's printing. "all" returns both.
+TcgplayerListingType = Literal["standard", "custom", "all"]
+
 _hints_cache: dict[type, dict[str, Any]] = {}
 
 
