@@ -419,6 +419,20 @@ One thing `snapshot_at` cannot tell you: listings are collected from a US
 vantage point with no shipping-destination filter, so a response can contain
 offers TCGplayer's own site hides from you when you browse it from elsewhere.
 
+## TCGplayer listing types
+
+TCGplayer offers come back as `standard` listings only unless you pass
+`listing_type`. A custom listing carries the seller's own title and photos
+(`custom_title`), and often sells something other than the product it is filed
+under: an opened box, a graded copy, another language's printing. Pass
+`listing_type="custom"` for those alone or `"all"` for both:
+
+```python
+page = client.sealed.listings.tcgplayer(572, listing_type="all")
+for offer in page.data:
+    print(offer.listing_type, offer.custom_title or "", offer.price)
+```
+
 ## Cardmarket special attributes
 
 Cardmarket sells more than one kind of good under a single card. Every

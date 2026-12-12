@@ -427,6 +427,34 @@ def test_card_tcgplayer_listings_total_sort() -> None:
     assert "sort=total_asc" in captured["url"]
 
 
+def test_tcgplayer_listing_type() -> None:
+    urls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        urls.append(request.url)
+        return _json({"data": [], "pagination": {"has_more": False, "next_cursor": None, "count": 0}})
+
+    client = PkmnPrices("pk_test", _transport=httpx.MockTransport(handler))
+    client.sealed.listings.tcgplayer(572, listing_type="all")
+    client.cards.listings.tcgplayer(789)
+    assert urls[0].path == "/v1/sealed/572/listings/tcgplayer"
+    assert urls[0].params.get("listing_type") == "all"
+    assert "listing_type" not in urls[1].params
+
+
+async def test_async_tcgplayer_listing_type() -> None:
+    seen: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url)
+        return _json({"data": [], "pagination": {"has_more": False, "next_cursor": None, "count": 0}})
+
+    async with AsyncPkmnPrices("pk_test", _transport=httpx.MockTransport(handler)) as client:
+        await client.cards.listings.tcgplayer(789, listing_type="custom")
+
+    assert seen[0].params.get("listing_type") == "custom"
+
+
 def test_sealed_ebay_listings() -> None:
     captured = {}
 

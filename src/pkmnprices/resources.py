@@ -24,6 +24,7 @@ from .models import (
     SealedSummary,
     Set,
     TcgplayerListing,
+    TcgplayerListingType,
     TcgplayerSort,
 )
 from .pagination import paginate, paginate_cursor, paginate_list
@@ -150,11 +151,13 @@ class CardListingsResource:
     def tcgplayer(
         self, card_id: int, *, condition: str | None = None, language: str | None = None,
         printing: str | None = None, min_price: float | None = None, max_price: float | None = None,
-        sort: TcgplayerSort | None = None, limit: int | None = None, cursor: str | None = None,
+        sort: TcgplayerSort | None = None, listing_type: TcgplayerListingType | None = None,
+        limit: int | None = None, cursor: str | None = None,
     ) -> CursorPage[TcgplayerListing]:
         raw = self._t.request(ep.cards_listings_tcgplayer(
             card_id, condition=condition, language=language, printing=printing,
-            min_price=min_price, max_price=max_price, sort=sort, limit=limit, cursor=cursor,
+            min_price=min_price, max_price=max_price, sort=sort, listing_type=listing_type,
+            limit=limit, cursor=cursor,
         ))
         return ep.build_cursor_page(raw, TcgplayerListing)
 
@@ -313,11 +316,13 @@ class SealedListingsResource:
     def tcgplayer(
         self, sealed_id: int, *, condition: str | None = None, language: str | None = None,
         printing: str | None = None, min_price: float | None = None, max_price: float | None = None,
-        sort: TcgplayerSort | None = None, limit: int | None = None, cursor: str | None = None,
+        sort: TcgplayerSort | None = None, listing_type: TcgplayerListingType | None = None,
+        limit: int | None = None, cursor: str | None = None,
     ) -> CursorPage[TcgplayerListing]:
         raw = self._t.request(ep.sealed_listings_tcgplayer(
             sealed_id, condition=condition, language=language, printing=printing,
-            min_price=min_price, max_price=max_price, sort=sort, limit=limit, cursor=cursor,
+            min_price=min_price, max_price=max_price, sort=sort, listing_type=listing_type,
+            limit=limit, cursor=cursor,
         ))
         return ep.build_cursor_page(raw, TcgplayerListing)
 
