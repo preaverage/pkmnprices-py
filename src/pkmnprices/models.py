@@ -450,6 +450,9 @@ class Sealed(SealedSummary):
     # product is mapped and the count has been read.
     cardmarket_available_items: int | None = None
     prices: list[Price] = dataclasses.field(default_factory=list)
+    # The product's UPC/EAN codes as 13-digit GTINs. Empty when none are
+    # recorded.
+    barcodes: list[str] = dataclasses.field(default_factory=list)
 
 
 # GET /v1/quota. The figures are for the whole account: all keys share one

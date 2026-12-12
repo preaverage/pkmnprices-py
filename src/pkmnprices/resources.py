@@ -364,14 +364,21 @@ class SealedResource:
 
     def list(
         self, *, set_id: int | None = None, tcg_player_id: int | None = None,
-        name: str | None = None, language: str | None = None,
+        name: str | None = None, language: str | None = None, barcode: str | None = None,
         currency: str | None = None, min_price: float | None = None, max_price: float | None = None,
         sort: str | None = None, page: int | None = None, per_page: int | None = None,
         cursor: str | None = None,
     ) -> Page[SealedSummary]:
+        """One page of sealed products.
+
+        ``barcode`` is a UPC-A, EAN-13 or GTIN-14 code as scanned; spaces and
+        dashes are ignored, and several products can share one code. A bad
+        check digit is a 400, and so is combining it with ``min_price``,
+        ``max_price``, a price ``sort`` or ``cursor``.
+        """
         raw = self._t.request(ep.sealed_list(
             set_id=set_id, tcg_player_id=tcg_player_id, name=name, language=language,
-            currency=currency, min_price=min_price, max_price=max_price, sort=sort,
+            barcode=barcode, currency=currency, min_price=min_price, max_price=max_price, sort=sort,
             page=page, per_page=per_page, cursor=cursor,
         ))
         return ep.build_page(raw, SealedSummary)
