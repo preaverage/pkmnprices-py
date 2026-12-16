@@ -406,6 +406,13 @@ class CardmarketListing(Model):
     # seller_country on eBay comps. None for offers scraped before the field
     # existed, offers that show no location, and unmatched countries.
     seller_country: str | None
+    # The photo the seller uploaded with this offer, at full size, which can be
+    # several megabytes, and a small version of it for lists. Both None when
+    # there is none. They can return 404 once the offer is gone from Cardmarket.
+    # The photo belongs to the seller: show it with the offer, and don't store
+    # or reuse it.
+    image_url: str | None
+    image_thumbnail_url: str | None
 
 
 @dataclasses.dataclass

@@ -120,7 +120,7 @@ class AsyncCardListingsResource:
         seller_country: Countries | None = None, exclude_seller_country: Countries | None = None,
         graded: bool | None = None, grader: str | None = None, grade: str | None = None,
         signed: bool | None = None, altered: bool | None = None,
-        min_sell_count: int | None = None,
+        min_sell_count: int | None = None, has_image: bool | None = None,
         sort: str | None = None, limit: int | None = None, cursor: str | None = None,
     ) -> CursorPage[CardmarketListing]:
         """Live Cardmarket offers for a card, in the card's set language.
@@ -138,7 +138,7 @@ class AsyncCardListingsResource:
             max_price=max_price, seller_country=seller_country,
             exclude_seller_country=exclude_seller_country, graded=graded, grader=grader,
             grade=grade, signed=signed, altered=altered, min_sell_count=min_sell_count,
-            sort=sort, limit=limit, cursor=cursor,
+            has_image=has_image, sort=sort, limit=limit, cursor=cursor,
         ))
         return ep.build_cursor_page(raw, CardmarketListing)
 
@@ -343,7 +343,7 @@ class AsyncSealedListingsResource:
         seller_country: Countries | None = None, exclude_seller_country: Countries | None = None,
         graded: bool | None = None, grader: str | None = None, grade: str | None = None,
         signed: bool | None = None, altered: bool | None = None, opened: bool | None = None,
-        min_sell_count: int | None = None,
+        min_sell_count: int | None = None, has_image: bool | None = None,
         sort: str | None = None, limit: int | None = None, cursor: str | None = None,
     ) -> CursorPage[CardmarketListing]:
         raw = await self._t.request(ep.sealed_listings_cardmarket(
@@ -351,7 +351,8 @@ class AsyncSealedListingsResource:
             max_price=max_price, seller_country=seller_country,
             exclude_seller_country=exclude_seller_country, graded=graded, grader=grader,
             grade=grade, signed=signed, altered=altered, opened=opened,
-            min_sell_count=min_sell_count, sort=sort, limit=limit, cursor=cursor,
+            min_sell_count=min_sell_count,
+            has_image=has_image, sort=sort, limit=limit, cursor=cursor,
         ))
         return ep.build_cursor_page(raw, CardmarketListing)
 

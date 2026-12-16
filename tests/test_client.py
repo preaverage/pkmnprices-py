@@ -731,13 +731,14 @@ def test_listing_filters_added_since_4_1() -> None:
 
     client = PkmnPrices("pk_test", _transport=httpx.MockTransport(handler))
     client.cards.listings.ebay(789, updated_since="2026-11-01T00:00:00Z", period="90d")
-    client.cards.listings.cardmarket(789, graded=False, signed=False, altered=False, min_sell_count=0)
+    client.cards.listings.cardmarket(789, graded=False, signed=False, altered=False, min_sell_count=0, has_image=True)
     client.sealed.listings.cardmarket(5678, opened=False)
     client.sealed.listings.ebay(5678, period="30d")
 
     assert dict(seen[0].params) == {"updated_since": "2026-11-01T00:00:00Z", "period": "90d"}
     assert dict(seen[1].params) == {
         "graded": "false", "signed": "false", "altered": "false", "min_sell_count": "0",
+        "has_image": "true",
     }
     assert dict(seen[2].params) == {"opened": "false"}
     assert dict(seen[3].params) == {"period": "30d"}
